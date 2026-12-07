@@ -104,14 +104,11 @@ function Login({ onLoginSuccess }) {
           </form>
 
           <div className="text-center mt-4 pt-3 border-top">
-            <small className="text-muted d-block mb-2">
+            <small className="text-muted">
               New employee?{' '}
               <Link to="/registeration" className="fw-semibold text-decoration-none">
                 Create an account
               </Link>
-            </small>
-            <small className="text-muted">
-              Default Admin: <code>ID 1</code> / <code>admin123</code>
             </small>
           </div>
         </div>

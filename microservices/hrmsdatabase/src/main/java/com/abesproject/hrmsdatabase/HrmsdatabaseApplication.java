@@ -17,17 +17,21 @@ public class HrmsdatabaseApplication {
 	@Bean
 	CommandLineRunner seedDefaultAdmin(EmployeeRepository employeeRepository) {
 		return args -> {
-			if (!employeeRepository.existsById(1L)) {
-				Employee admin = new Employee(
-						1L,
-						"System Admin",
-						"admin@hrms.com",
-						"HR Administrator",
-						"Administration",
-						"admin123",
-						"ADMIN"
-				);
-				employeeRepository.save(admin);
+			try {
+				if (!employeeRepository.existsById(1L)) {
+					Employee admin = new Employee(
+							1L,
+							"System Admin",
+							"admin@hrms.com",
+							"HR Administrator",
+							"Administration",
+							"admin123",
+							"ADMIN"
+					);
+					employeeRepository.save(admin);
+				}
+			} catch (Exception e) {
+				System.err.println("Default admin seed skipped: " + e.getMessage());
 			}
 		};
 	}
