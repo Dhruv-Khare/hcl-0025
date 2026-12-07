@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @RestController
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5173/", "${FRONTEND_URL:http://localhost:5173}"}) // Enables React app on port 5173 or FRONTEND_URL to access this API
+@CrossOrigin(origins = "*")
 @RequestMapping("/v1/user")
 public class EmployeeController {
 
