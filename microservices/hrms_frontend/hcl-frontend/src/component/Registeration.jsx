@@ -45,13 +45,17 @@ function Registration() {
 
   return (
     <div className="auth-wrapper">
-      <div className="hrms-card auth-card-wide">
+      <div className="hrms-card auth-card-wide hrms-fade-up">
+        <div className="auth-accent-strip" />
         <div className="hrms-card-body p-4 p-md-5">
-          <div className="mb-4">
-            <h3 className="fw-bold mb-1">Employee Registration</h3>
-            <p className="text-muted small mb-0">
-              Create an employee profile in HRMS Database via API Gateway
-            </p>
+          <div className="d-flex align-items-center justify-content-between mb-4">
+            <div>
+              <span className="hrms-pill hrms-pill-coral mb-2">New Profile</span>
+              <h3 className="fw-bold mb-1">Employee Registration</h3>
+              <p className="text-muted small mb-0">
+                Create an employee profile in HRMS Database via API Gateway
+              </p>
+            </div>
           </div>
 
           {statusMsg.text && (

@@ -90,7 +90,7 @@ function Employees() {
   });
 
   return (
-    <div className="container py-4">
+    <div className="container py-4 hrms-fade-up">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
           <h2 className="fw-bold mb-1">Employee Directory</h2>

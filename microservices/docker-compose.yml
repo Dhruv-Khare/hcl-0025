@@ -1,0 +1,51 @@
+services:
+  hrmseurekaserver:
+    build: ./hrmseurekaserver
+    container_name: hrmseurekaserver
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+
+  hrmsdatabase:
+    build: ./hrmsdatabase
+    container_name: hrmsdatabase
+    depends_on:
+      - hrmseurekaserver
+    environment:
+      EUREKA_URI: http://hrmseurekaserver:8761/eureka/
+      DB_URL: jdbc:mysql://${RDS_ENDPOINT}:3306/hrms_database?createDatabaseIfNotExist=true&useSSL=true&requireSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    restart: unless-stopped
+
+  hrmspayroll:
+    build: ./hrmspayroll
+    container_name: hrmspayroll
+    depends_on:
+      - hrmseurekaserver
+    environment:
+      EUREKA_URI: http://hrmseurekaserver:8761/eureka/
+      DB_URL: jdbc:mysql://${RDS_ENDPOINT}:3306/hrms_payroll?createDatabaseIfNotExist=true&useSSL=true&requireSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    restart: unless-stopped
+
+  hrmsapigateway:
+    build: ./hrmsapigateway
+    container_name: hrmsapigateway
+    depends_on:
+      - hrmseurekaserver
+      - hrmsdatabase
+      - hrmspayroll
+    environment:
+      EUREKA_URI: http://hrmseurekaserver:8761/eureka/
+    restart: unless-stopped
+
+  frontend:
+    build: ./hrms_frontend/hcl-frontend
+    container_name: hrms-frontend
+    depends_on:
+      - hrmsapigateway
+    ports:
+      - "80:80"
+    restart: unless-stopped

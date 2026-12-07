@@ -40,15 +40,16 @@ function Login({ onLoginSuccess }) {
 
   return (
     <div className="auth-wrapper">
-      <div className="hrms-card auth-card">
+      <div className="hrms-card auth-card hrms-fade-up">
+        <div className="auth-accent-strip" />
         <div className="hrms-card-body p-4 p-md-5">
           <div className="text-center mb-4">
-            <span className="hrms-brand-badge mb-3" style={{ width: 44, height: 44, fontSize: '1.1rem' }}>
+            <span className="hrms-brand-badge mb-3" style={{ width: 48, height: 48, fontSize: '1.15rem' }}>
               HR
             </span>
             <h3 className="fw-bold mb-1">Welcome back</h3>
             <p className="text-muted small mb-0">
-              Sign in with your Employee ID to access Attendance & Payroll
+              Sign in with your Employee ID to access Attendance &amp; Payroll
             </p>
           </div>
 

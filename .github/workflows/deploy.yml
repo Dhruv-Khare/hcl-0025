@@ -1,0 +1,81 @@
+name: Deploy HRMS Microservices to AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "microservices/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js for Frontend
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: microservices/hrms_frontend/hcl-frontend/package-lock.json
+
+      - name: Build React Frontend
+        working-directory: microservices/hrms_frontend/hcl-frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup Java 27 for Spring Boot
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "27"
+          cache: "maven"
+
+      - name: Build Spring Boot JARs
+        run: |
+          for svc in hrmseurekaserver hrmsapigateway hrmsdatabase hrmspayroll; do
+            echo "=== Building $svc ==="
+            cd "${{ github.workspace }}/microservices/$svc"
+            sed -i 's/\r$//' mvnw
+            chmod +x mvnw
+            ./mvnw package -DskipTests
+          done
+
+      - name: Package deployment bundle
+        working-directory: microservices
+        run: |
+          tar -czf /tmp/deploy.tar.gz \
+            docker-compose.yml \
+            hrmseurekaserver/Dockerfile hrmseurekaserver/target/*.jar \
+            hrmsapigateway/Dockerfile hrmsapigateway/target/*.jar \
+            hrmsdatabase/Dockerfile hrmsdatabase/target/*.jar \
+            hrmspayroll/Dockerfile hrmspayroll/target/*.jar \
+            hrms_frontend/hcl-frontend/Dockerfile \
+            hrms_frontend/hcl-frontend/nginx.conf \
+            hrms_frontend/hcl-frontend/dist
+
+      - name: Deploy to EC2 via SCP & SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          chmod 600 ~/.ssh/ec2.pem
+          scp -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=no /tmp/deploy.tar.gz "$EC2_USER@$EC2_HOST:~/deploy.tar.gz"
+          ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=no "$EC2_USER@$EC2_HOST" "
+            mkdir -p ~/microservices &&
+            rm -rf ~/microservices/hrms_frontend/hcl-frontend/dist &&
+            tar -xzf ~/deploy.tar.gz -C ~/microservices &&
+            rm ~/deploy.tar.gz &&
+            cd ~/microservices &&
+            sudo docker compose up -d --build &&
+            sudo docker image prune -f
+          "

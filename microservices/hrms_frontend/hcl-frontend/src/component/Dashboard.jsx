@@ -76,32 +76,59 @@ function Dashboard({ user }) {
     }
   }
 
+  const initials = profile?.emp_name
+    ? profile.emp_name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : `#${empId}`;
+
   return (
-    <div className="container py-4">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div>
-          <h2 className="fw-bold mb-1">
-            {profile?.emp_name ? `Hello, ${profile.emp_name}` : `Employee #${empId}`}
-          </h2>
-          <p className="text-muted mb-0 small">
-            {profile?.designation
-              ? `${profile.designation} • ${profile.stack || 'HRMS'} • ${profile.email || ''}`
-              : 'Welcome to your Day Mode HRMS & Payroll workspace'}
-          </p>
-        </div>
-        <div className="d-flex gap-2">
-          <Link to="/attendance" className="btn btn-primary px-3">
-            Mark Attendance
-          </Link>
-          <Link to="/payroll" className="btn btn-outline-secondary px-3">
-            View Payroll
-          </Link>
+    <div className="container py-4 hrms-fade-up">
+      <div className="hrms-hero-banner mb-4">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 position-relative">
+          <div className="d-flex align-items-center gap-3">
+            <div className="hrms-avatar-lg">{initials}</div>
+            <div>
+              <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 className="fw-bold mb-0 text-white">
+                  {profile?.emp_name ? `Hello, ${profile.emp_name}` : `Employee #${empId}`}
+                </h2>
+                <span className="hrms-hero-chip">
+                  <span className="hrms-status-dot" /> Active
+                </span>
+              </div>
+              <p className="mb-0 small" style={{ color: 'rgba(246, 244, 239, 0.78)' }}>
+                {profile?.designation
+                  ? `${profile.designation} • ${profile.stack || 'HRMS'} • ${profile.email || ''}`
+                  : 'Welcome to your HRMS Studio & Payroll workspace'}
+              </p>
+            </div>
+          </div>
+          <div className="d-flex gap-2">
+            <Link to="/attendance" className="btn btn-primary px-3">
+              Mark Attendance
+            </Link>
+            <Link
+              to="/payroll"
+              className="btn px-3"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: '#ffffff',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+              }}
+            >
+              View Payroll
+            </Link>
+          </div>
         </div>
       </div>
 
       <div className="row g-3 mb-4">
         <div className="col-sm-6 col-lg-3">
-          <div className="hrms-kpi-card">
+          <div className="hrms-kpi-card hrms-kpi-accent-ink">
             <div className="hrms-kpi-label">Total Employees</div>
             <div className="hrms-kpi-value">
               {loading ? '...' : stats.totalEmployees}
@@ -111,7 +138,7 @@ function Dashboard({ user }) {
         </div>
 
         <div className="col-sm-6 col-lg-3">
-          <div className="hrms-kpi-card">
+          <div className="hrms-kpi-card hrms-kpi-accent-emerald">
             <div className="hrms-kpi-label">Present This Month</div>
             <div className="hrms-kpi-value text-success">
               {loading ? '...' : `${stats.presentThisMonth} days`}
@@ -123,7 +150,7 @@ function Dashboard({ user }) {
         </div>
 
         <div className="col-sm-6 col-lg-3">
-          <div className="hrms-kpi-card">
+          <div className="hrms-kpi-card hrms-kpi-accent-indigo">
             <div className="hrms-kpi-label">Total Check-ins</div>
             <div className="hrms-kpi-value">
               {loading ? '...' : stats.totalAttendance}
@@ -133,7 +160,7 @@ function Dashboard({ user }) {
         </div>
 
         <div className="col-sm-6 col-lg-3">
-          <div className="hrms-kpi-card">
+          <div className="hrms-kpi-card hrms-kpi-accent-coral">
             <div className="hrms-kpi-label">Latest Net Salary</div>
             <div className="hrms-kpi-value text-primary">
               {loading

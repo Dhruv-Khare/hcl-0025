@@ -26,17 +26,18 @@ function Navbar({ user, onLogout }) {
         >
           <span className="hrms-brand-badge">HR</span>
           <div>
-            <div className="fw-bold text-dark lh-1" style={{ fontSize: '1.02rem' }}>
-              HRMS Suite
+            <div className="fw-bold text-dark lh-1" style={{ fontSize: '1.05rem', fontFamily: 'var(--font-display)' }}>
+              HRMS Studio
             </div>
-            <small className="text-muted" style={{ fontSize: '0.72rem' }}>
-              Gateway :8080 • Day Mode
+            <small className="text-muted d-inline-flex align-items-center gap-1" style={{ fontSize: '0.72rem' }}>
+              <span className="hrms-status-dot" />
+              <span>Gateway :8080</span>
             </small>
           </div>
         </Link>
 
         {user ? (
-          <div className="d-flex flex-wrap align-items-center gap-1">
+          <div className="hrms-nav-pill-group d-flex flex-wrap align-items-center gap-1">
             {navItems.map((item) => (
               <Link
                 key={item.path}
@@ -67,7 +68,7 @@ function Navbar({ user, onLogout }) {
             </>
           ) : (
             <>
-              <span className="hrms-pill hrms-pill-blue">
+              <span className="hrms-pill hrms-pill-coral hrms-pill-mono">
                 EMP #{user.emp_id}
               </span>
               <button

@@ -1,20 +1,27 @@
 :root {
-  --bg-page: #f8fafc;
+  --bg-page: #f6f4ef;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --border-color: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --brand-primary: #2563eb;
-  --brand-hover: #1d4ed8;
-  --brand-soft: #eff6ff;
-  --success-text: #047857;
-  --success-soft: #ecfdf5;
+  --bg-subtle: #efece4;
+  --bg-ink: #141619;
+  --border-color: #e4e0d8;
+  --border-strong: #cfc9bc;
+  --text-primary: #141619;
+  --text-secondary: #4a4e57;
+  --text-muted: #767a82;
+  --brand-primary: #d94e34;
+  --brand-hover: #be3d25;
+  --brand-soft: #fdf1ee;
+  --accent-indigo: #3730a3;
+  --accent-indigo-soft: #eef2ff;
+  --success-text: #0d7a6f;
+  --success-soft: #eaf7f5;
   --danger-text: #b91c1c;
   --danger-soft: #fef2f2;
   --warning-text: #b45309;
-  --warning-soft: #fffbeb;
+  --warning-soft: #fef6e6;
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 * {
@@ -23,8 +30,28 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--bg-page);
+  background-image:
+    radial-gradient(at 10% 0%, rgba(217, 78, 52, 0.06) 0px, transparent 45%),
+    radial-gradient(at 90% 10%, rgba(13, 122, 111, 0.06) 0px, transparent 40%),
+    radial-gradient(#d8d3c8 0.8px, transparent 0.8px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background-color: var(--bg-subtle);
+  color: var(--brand-hover);
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
 }
