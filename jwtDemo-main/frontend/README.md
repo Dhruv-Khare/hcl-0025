@@ -1,16 +1,31 @@
-# React + Vite
+# JWT Demo — Frontend (React 19 + Vite 8 + Tailwind CSS 4)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React single-page application consuming the JWT Demo Spring Boot API (`http://localhost:8080/api/v1`).
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React:** 19.3.1 (uses React 19 `useActionState` and `useFormStatus`)
+- **Build Tool:** Vite 8.3.5
+- **Styling:** Tailwind CSS 4.3.3 (`@tailwindcss/vite`)
+- **HTTP Client:** Axios 1.21.0
+- **Linting:** ESLint 10
 
-## React Compiler
+## Features & Source Files (`src/`)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- [`api.js`](./src/api.js) — Axios client (`baseURL: http://localhost:8080/api/v1`) that injects `Authorization: Bearer <token>` from `localStorage` and clears credentials on HTTP `401` (`auth-expired` event).
+- [`AuthForm.jsx`](./src/AuthForm.jsx) — Sign In / Create Account toggle using `useActionState`.
+- [`PostForm.jsx`](./src/PostForm.jsx) — Authenticated post creation form.
+- [`SubmitButton.jsx`](./src/SubmitButton.jsx) — Reusable form submit button powered by `useFormStatus`.
+- [`App.jsx`](./src/App.jsx) — Decodes the active JWT payload (`sub`, `exp`) in a live JWT Inspector card/modal, manages auth state, and provides a searchable public posts feed plus quick links to Swagger UI and H2 Console.
 
-## Expanding the ESLint configuration
+## Scripts
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+From `jwtDemo-main/frontend/`:
+
+```bash
+npm install
+npm run dev      # Start Vite dev server on http://localhost:5173
+npm run build    # Production build to dist/
+npm run lint     # Run ESLint
+npm run preview  # Preview production build
+```
