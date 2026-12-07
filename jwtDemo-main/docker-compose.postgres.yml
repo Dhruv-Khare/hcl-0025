@@ -3,9 +3,9 @@ services:
     image: postgres:16
     container_name: dev-postgres
     environment:
-      POSTGRES_USER: root
-      POSTGRES_PASSWORD: root123
-      POSTGRES_DB: jwtdemo
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${MYSQL_DATABASE}
     ports:
       - "5433:5432"
     volumes:
