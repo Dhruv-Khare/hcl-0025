@@ -73,7 +73,9 @@ jobs:
           ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=no "$EC2_USER@$EC2_HOST" "
             mkdir -p ~/microservices &&
             rm -rf ~/microservices/hrms_frontend/hcl-frontend/dist &&
-            tar -xzf ~/deploy.tar.gz -C ~/microservices &&
+            sudo rm -rf ~/microservices/*/target &&
+            sudo tar -xzf ~/deploy.tar.gz -C ~/microservices &&
+            sudo chown -R ubuntu:ubuntu ~/microservices &&
             rm ~/deploy.tar.gz &&
             cd ~/microservices &&
             sudo docker compose up -d --build &&
