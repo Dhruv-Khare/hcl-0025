@@ -5,7 +5,8 @@ import {
   deleteEmployeeById,
 } from '../services/api';
 
-function Employees() {
+function Employees({ user }) {
+  const isAdmin = (user?.role || '').toUpperCase() === 'ADMIN';
   const [employees, setEmployees] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -18,6 +19,7 @@ function Employees() {
     designation: '',
     stack: '',
     password: '',
+    role: 'EMPLOYEE',
   });
   const [submitting, setSubmitting] = useState(false);
 
@@ -58,6 +60,7 @@ function Employees() {
         designation: '',
         stack: '',
         password: '',
+        role: 'EMPLOYEE',
       });
       fetchEmployees();
     } catch (err) {
@@ -115,92 +118,105 @@ function Employees() {
       )}
 
       <div className="row g-4">
-        <div className="col-lg-4">
-          <div className="hrms-card">
-            <div className="hrms-card-header">
-              <h5 className="fw-bold mb-0">Add New Employee</h5>
-            </div>
-            <div className="hrms-card-body">
-              <form onSubmit={handleAddEmployee} className="d-flex flex-column gap-3">
-                <div>
-                  <label className="form-label">Employee ID</label>
-                  <input
-                    type="number"
-                    className="form-control"
-                    placeholder="e.g. 103"
-                    value={form.emp_id}
-                    onChange={(e) => setForm({ ...form, emp_id: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="form-label">Full Name</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Aman Verma"
-                    value={form.emp_name}
-                    onChange={(e) => setForm({ ...form, emp_name: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="form-label">Email</label>
-                  <input
-                    type="email"
-                    className="form-control"
-                    placeholder="aman@company.com"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="form-label">Designation</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Software Developer"
-                    value={form.designation}
-                    onChange={(e) => setForm({ ...form, designation: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="form-label">Tech Stack</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Java, Spring Boot"
-                    value={form.stack}
-                    onChange={(e) => setForm({ ...form, stack: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="form-label">Password</label>
-                  <input
-                    type="password"
-                    className="form-control"
-                    placeholder="Password"
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    required
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100 py-2"
-                  disabled={submitting}
-                >
-                  {submitting ? 'Saving...' : 'Add Employee'}
-                </button>
-              </form>
+        {isAdmin && (
+          <div className="col-lg-4">
+            <div className="hrms-card">
+              <div className="hrms-card-header">
+                <h5 className="fw-bold mb-0">Add New Employee</h5>
+              </div>
+              <div className="hrms-card-body">
+                <form onSubmit={handleAddEmployee} className="d-flex flex-column gap-3">
+                  <div>
+                    <label className="form-label">Employee ID</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      placeholder="e.g. 103"
+                      value={form.emp_id}
+                      onChange={(e) => setForm({ ...form, emp_id: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label">Full Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Aman Verma"
+                      value={form.emp_name}
+                      onChange={(e) => setForm({ ...form, emp_name: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label">Email</label>
+                    <input
+                      type="email"
+                      className="form-control"
+                      placeholder="aman@company.com"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label">Designation</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Software Developer"
+                      value={form.designation}
+                      onChange={(e) => setForm({ ...form, designation: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label">Tech Stack</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Java, Spring Boot"
+                      value={form.stack}
+                      onChange={(e) => setForm({ ...form, stack: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label">Role</label>
+                    <select
+                      className="form-select"
+                      value={form.role}
+                      onChange={(e) => setForm({ ...form, role: e.target.value })}
+                    >
+                      <option value="EMPLOYEE">EMPLOYEE</option>
+                      <option value="ADMIN">ADMIN</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="form-label">Password</label>
+                    <input
+                      type="password"
+                      className="form-control"
+                      placeholder="Password"
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="btn btn-primary w-100 py-2"
+                    disabled={submitting}
+                  >
+                    {submitting ? 'Saving...' : 'Add Employee'}
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        <div className="col-lg-8">
+        <div className={isAdmin ? 'col-lg-8' : 'col-12'}>
           <div className="hrms-card">
             <div className="hrms-card-header">
               <h5 className="fw-bold mb-0">
@@ -219,22 +235,23 @@ function Employees() {
                   <tr>
                     <th>ID</th>
                     <th>Name</th>
+                    <th>Role</th>
                     <th>Designation</th>
                     <th>Stack</th>
                     <th>Email</th>
-                    <th className="text-end">Action</th>
+                    {isAdmin && <th className="text-end">Action</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan="6" className="text-center py-4 text-muted">
+                      <td colSpan={isAdmin ? 7 : 6} className="text-center py-4 text-muted">
                         Loading employees...
                       </td>
                     </tr>
                   ) : filtered.length === 0 ? (
                     <tr>
-                      <td colSpan="6" className="text-center py-4 text-muted">
+                      <td colSpan={isAdmin ? 7 : 6} className="text-center py-4 text-muted">
                         No employees found.
                       </td>
                     </tr>
@@ -242,11 +259,22 @@ function Employees() {
                     filtered.map((emp) => (
                       <tr key={emp.emp_id}>
                         <td>
-                          <span className="hrms-pill hrms-pill-blue">
+                          <span className="hrms-pill hrms-pill-blue hrms-pill-mono">
                             #{emp.emp_id}
                           </span>
                         </td>
                         <td className="fw-semibold">{emp.emp_name}</td>
+                        <td>
+                          <span
+                            className={`hrms-pill ${
+                              (emp.role || '').toUpperCase() === 'ADMIN'
+                                ? 'hrms-pill-coral'
+                                : 'hrms-pill-green'
+                            }`}
+                          >
+                            {(emp.role || 'EMPLOYEE').toUpperCase()}
+                          </span>
+                        </td>
                         <td>{emp.designation || '-'}</td>
                         <td>
                           <span className="hrms-pill hrms-pill-amber">
@@ -254,14 +282,18 @@ function Employees() {
                           </span>
                         </td>
                         <td className="text-muted small">{emp.email || '-'}</td>
-                        <td className="text-end">
-                          <button
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => handleDelete(emp.emp_id)}
-                          >
-                            Delete
-                          </button>
-                        </td>
+                        {isAdmin && (
+                          <td className="text-end">
+                            <button
+                              className="btn btn-sm btn-outline-danger"
+                              onClick={() => handleDelete(emp.emp_id)}
+                              disabled={emp.emp_id === user?.emp_id}
+                              title={emp.emp_id === user?.emp_id ? 'Cannot delete current user' : 'Delete employee'}
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        )}
                       </tr>
                     ))
                   )}

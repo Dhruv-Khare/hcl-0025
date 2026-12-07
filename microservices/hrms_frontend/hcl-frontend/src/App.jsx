@@ -56,7 +56,7 @@ function App() {
         />
         <Route
           path="/employees"
-          element={user ? <Employees /> : <Navigate to="/login" replace />}
+          element={user ? <Employees user={user} /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/attendance"

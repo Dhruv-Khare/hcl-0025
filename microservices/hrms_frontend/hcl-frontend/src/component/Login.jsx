@@ -19,7 +19,11 @@ function Login({ onLoginSuccess }) {
       const text = typeof result === 'string' ? result : JSON.stringify(result);
 
       if (text.toLowerCase().includes('success')) {
-        const userData = { emp_id: Number(empid) };
+        const userData = {
+          emp_id: result?.emp_id ? Number(result.emp_id) : Number(empid),
+          emp_name: result?.emp_name || '',
+          role: (result?.role || 'EMPLOYEE').toUpperCase(),
+        };
         if (onLoginSuccess) {
           onLoginSuccess(userData);
         } else {
@@ -27,7 +31,7 @@ function Login({ onLoginSuccess }) {
         }
         navigate('/dashboard');
       } else {
-        setErrorMsg(text || 'Invalid Employee ID or Password.');
+        setErrorMsg(result?.message || text || 'Invalid Employee ID or Password.');
       }
     } catch (err) {
       setErrorMsg(
@@ -100,11 +104,14 @@ function Login({ onLoginSuccess }) {
           </form>
 
           <div className="text-center mt-4 pt-3 border-top">
-            <small className="text-muted">
+            <small className="text-muted d-block mb-2">
               New employee?{' '}
               <Link to="/registeration" className="fw-semibold text-decoration-none">
                 Create an account
               </Link>
+            </small>
+            <small className="text-muted">
+              Default Admin: <code>ID 1</code> / <code>admin123</code>
             </small>
           </div>
         </div>

@@ -15,6 +15,9 @@ public class EmployeeService {
     private EmployeeRepository employeeRepository;
 
     public String createNewEmployee(Employee employee) {
+        if (employee.getRole() == null || employee.getRole().isBlank()) {
+            employee.setRole("EMPLOYEE");
+        }
         employeeRepository.save(employee);
         return "Employee added successfully";
     }
@@ -48,14 +51,20 @@ public class EmployeeService {
         return null; // Invalid credentials
     }
 
-    public String login(long empid, String password) {
+    public Optional<Employee> authenticate(long empid, String password) {
         Optional<Employee> optionalEmp = employeeRepository.findById(empid);
         if (optionalEmp.isPresent()) {
             Employee emp = optionalEmp.get();
             if (emp.getPassword() != null && emp.getPassword().equals(password)) {
-                return "Login successful";
+                return Optional.of(emp);
             }
         }
-        return "Invalid Employee ID or Password";
+        return Optional.empty();
+    }
+
+    public String login(long empid, String password) {
+        return authenticate(empid, password).isPresent()
+                ? "Login successful"
+                : "Invalid Employee ID or Password";
     }
 }

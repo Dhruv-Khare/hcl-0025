@@ -9,6 +9,7 @@ import {
 } from '../services/api';
 
 function Payroll({ user }) {
+  const isAdmin = (user?.role || '').toUpperCase() === 'ADMIN';
   const defaultEmpId = String(user?.emp_id || 101);
   const now = new Date();
 
@@ -139,24 +140,26 @@ function Payroll({ user }) {
           </p>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
-          <label className="form-label mb-0 text-nowrap">Employee:</label>
-          <select
-            className="form-select"
-            style={{ width: 220 }}
-            value={selectedEmpId}
-            onChange={(e) => setSelectedEmpId(e.target.value)}
-          >
-            {employees.length === 0 && (
-              <option value={selectedEmpId}>Employee #{selectedEmpId}</option>
-            )}
-            {employees.map((emp) => (
-              <option key={emp.emp_id} value={emp.emp_id}>
-                #{emp.emp_id} — {emp.emp_name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {isAdmin && (
+          <div className="d-flex align-items-center gap-2">
+            <label className="form-label mb-0 text-nowrap">Employee:</label>
+            <select
+              className="form-select"
+              style={{ width: 220 }}
+              value={selectedEmpId}
+              onChange={(e) => setSelectedEmpId(e.target.value)}
+            >
+              {employees.length === 0 && (
+                <option value={selectedEmpId}>Employee #{selectedEmpId}</option>
+              )}
+              {employees.map((emp) => (
+                <option key={emp.emp_id} value={emp.emp_id}>
+                  #{emp.emp_id} — {emp.emp_name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {feedback.text && (
@@ -210,7 +213,7 @@ function Payroll({ user }) {
                     </div>
                   </div>
                 </div>
-              ) : (
+              ) : isAdmin ? (
                 <form onSubmit={handleSaveStructure} className="row g-3">
                   <div className="col-12">
                     <small className="text-muted">
@@ -290,15 +293,20 @@ function Payroll({ user }) {
                     </button>
                   </div>
                 </form>
+              ) : (
+                <p className="text-muted small mb-0">
+                  No salary structure has been configured for your profile yet. Please contact an HR Admin.
+                </p>
               )}
             </div>
           </div>
         </div>
 
-        <div className="col-lg-6">
-          <div className="hrms-card h-100">
-            <div className="hrms-card-header">
-              <h5 className="fw-bold mb-0">Calculate Monthly Salary</h5>
+        {isAdmin && (
+          <div className="col-lg-6">
+            <div className="hrms-card h-100">
+              <div className="hrms-card-header">
+                <h5 className="fw-bold mb-0">Calculate Monthly Salary</h5>
               <div className="btn-group btn-group-sm">
                 <button
                   type="button"
@@ -395,6 +403,7 @@ function Payroll({ user }) {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       <div className="hrms-card">

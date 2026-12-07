@@ -20,6 +20,7 @@ public class Employee {
     private String designation;
     private String stack;
     private String password;
+    private String role = "EMPLOYEE";
 
     public Employee() {
     }
@@ -31,6 +32,17 @@ public class Employee {
         this.designation = designation;
         this.stack = stack;
         this.password = password;
+        this.role = "EMPLOYEE";
+    }
+
+    public Employee(Long empid, String emp_name, String email, String designation, String stack, String password, String role) {
+        this.empid = empid;
+        this.emp_name = emp_name;
+        this.email = email;
+        this.designation = designation;
+        this.stack = stack;
+        this.password = password;
+        this.role = (role == null || role.isBlank()) ? "EMPLOYEE" : role;
     }
 
     public Long getEmpid() {
@@ -79,5 +91,13 @@ public class Employee {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = (role == null || role.isBlank()) ? "EMPLOYEE" : role;
     }
 }

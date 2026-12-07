@@ -50,8 +50,20 @@ public class EmployeeController {
     }
     
     @PostMapping("/login")
-    public String login(@RequestParam long empid, @RequestParam String password) {
-        return employeeService.login(empid, password);
+    public ResponseEntity<?> login(@RequestParam long empid, @RequestParam String password) {
+        Optional<Employee> authenticated = employeeService.authenticate(empid, password);
+        if (authenticated.isPresent()) {
+            Employee emp = authenticated.get();
+            String role = (emp.getRole() == null || emp.getRole().isBlank()) ? "EMPLOYEE" : emp.getRole();
+            return ResponseEntity.ok(Map.of(
+                    "message", "Login successful",
+                    "emp_id", emp.getEmpid(),
+                    "emp_name", emp.getEmp_name() != null ? emp.getEmp_name() : "",
+                    "role", role
+            ));
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "Invalid Employee ID or Password"));
     }
 }
 

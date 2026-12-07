@@ -68,7 +68,16 @@ function Navbar({ user, onLogout }) {
             </>
           ) : (
             <>
-              <span className="hrms-pill hrms-pill-coral hrms-pill-mono">
+              <span
+                className={`hrms-pill ${
+                  (user.role || '').toUpperCase() === 'ADMIN'
+                    ? 'hrms-pill-coral'
+                    : 'hrms-pill-blue'
+                }`}
+              >
+                {(user.role || 'EMPLOYEE').toUpperCase()}
+              </span>
+              <span className="hrms-pill hrms-pill-mono" style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-primary)' }}>
                 EMP #{user.emp_id}
               </span>
               <button

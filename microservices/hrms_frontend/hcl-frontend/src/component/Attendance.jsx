@@ -8,6 +8,7 @@ import {
 } from '../services/api';
 
 function Attendance({ user }) {
+  const isAdmin = (user?.role || '').toUpperCase() === 'ADMIN';
   const defaultEmpId = user?.emp_id || '';
   const today = new Date().toISOString().split('T')[0];
   const nowDate = new Date();
@@ -23,7 +24,7 @@ function Attendance({ user }) {
   const [year, setYear] = useState(nowDate.getFullYear());
   const [monthlySummary, setMonthlySummary] = useState(null);
 
-  const [filterMode, setFilterMode] = useState('all');
+  const [filterMode, setFilterMode] = useState(isAdmin ? 'all' : 'mine');
   const [attendanceList, setAttendanceList] = useState([]);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
   const [loading, setLoading] = useState(false);
@@ -122,23 +123,25 @@ function Attendance({ user }) {
           </p>
         </div>
 
-        <div className="d-flex align-items-center gap-2">
-          <select
-            className="form-select"
-            style={{ width: 200 }}
-            value={selectedEmpId}
-            onChange={(e) => setSelectedEmpId(e.target.value)}
-          >
-            {employees.length === 0 && defaultEmpId && (
-              <option value={defaultEmpId}>Employee #{defaultEmpId}</option>
-            )}
-            {employees.map((emp) => (
-              <option key={emp.emp_id} value={emp.emp_id}>
-                #{emp.emp_id} — {emp.emp_name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {isAdmin && (
+          <div className="d-flex align-items-center gap-2">
+            <select
+              className="form-select"
+              style={{ width: 200 }}
+              value={selectedEmpId}
+              onChange={(e) => setSelectedEmpId(e.target.value)}
+            >
+              {employees.length === 0 && defaultEmpId && (
+                <option value={defaultEmpId}>Employee #{defaultEmpId}</option>
+              )}
+              {employees.map((emp) => (
+                <option key={emp.emp_id} value={emp.emp_id}>
+                  #{emp.emp_id} — {emp.emp_name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {feedback.text && (
