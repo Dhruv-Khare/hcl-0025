@@ -30,4 +30,13 @@ public class SocketEventPublisher {
         }
         userIds.forEach(userId -> sendToUser(userId, destination, payload));
     }
+
+    public void broadcast(String destination, Object payload) {
+        SimpMessagingTemplate template = messagingTemplateProvider.getIfAvailable();
+        if (template == null) {
+            log.debug("WebSocket broker not active yet; skipping broadcast to {}", destination);
+            return;
+        }
+        template.convertAndSend(destination, payload);
+    }
 }

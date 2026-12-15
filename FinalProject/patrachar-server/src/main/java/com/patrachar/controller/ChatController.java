@@ -7,13 +7,19 @@ import com.patrachar.dto.request.RenameGroupRequest;
 import com.patrachar.dto.request.SendAttachmentRequest;
 import com.patrachar.dto.response.ApiResponse;
 import com.patrachar.dto.response.ChatDetailsResponse;
+import com.patrachar.dto.response.GlobalSearchResponse;
+import com.patrachar.dto.response.MessageContextResponse;
+import com.patrachar.dto.response.MessageSearchResponse;
 import com.patrachar.dto.response.MessagesPageResponse;
 import com.patrachar.dto.response.MyChatsResponse;
 import com.patrachar.dto.response.MyGroupsResponse;
+import com.patrachar.dto.response.PinResponse;
+import com.patrachar.dto.response.PinnedMessagesResponse;
 import com.patrachar.dto.response.SendAttachmentResponse;
 import com.patrachar.security.UserPrincipal;
 import com.patrachar.service.ChatService;
 import com.patrachar.service.MessageService;
+import com.patrachar.service.PinMessageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -29,6 +35,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -38,8 +45,10 @@ public class ChatController {
 
     private final ChatService chatService;
     private final MessageService messageService;
+    private final PinMessageService pinMessageService;
 
     @PostMapping("/new")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<ApiResponse> createGroupChat(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody NewGroupRequest request) {
@@ -81,6 +90,7 @@ public class ChatController {
     }
 
     @PostMapping(value = "/message", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<SendAttachmentResponse> sendAttachments(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @ModelAttribute SendAttachmentRequest request) {
@@ -118,5 +128,56 @@ public class ChatController {
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long id) {
         return ResponseEntity.ok(chatService.deleteChat(principal.id(), id));
+    }
+
+    @PutMapping("/{chatId}/pin/{messageId}")
+    public ResponseEntity<PinResponse> pinMessage(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long chatId,
+            @PathVariable Long messageId) {
+        return ResponseEntity.ok(pinMessageService.pinMessage(principal.id(), chatId, messageId));
+    }
+
+    @DeleteMapping("/{chatId}/pin/{messageId}")
+    public ResponseEntity<ApiResponse> unpinMessage(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long chatId,
+            @PathVariable Long messageId) {
+        return ResponseEntity.ok(pinMessageService.unpinMessage(principal.id(), chatId, messageId));
+    }
+
+    @GetMapping("/{chatId}/pinned")
+    public ResponseEntity<PinnedMessagesResponse> getPinnedMessages(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long chatId) {
+        return ResponseEntity.ok(pinMessageService.getPinnedMessages(principal.id(), chatId));
+    }
+
+    @GetMapping("/{chatId}/messages/search")
+    public ResponseEntity<MessageSearchResponse> searchInChat(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long chatId,
+            @RequestParam String q,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int limit) {
+        return ResponseEntity.ok(messageService.searchInChat(principal.id(), chatId, q, page, limit));
+    }
+
+    @GetMapping("/messages/search")
+    public ResponseEntity<GlobalSearchResponse> searchGlobal(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam String q,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int limit) {
+        return ResponseEntity.ok(messageService.searchGlobal(principal.id(), q, page, limit));
+    }
+
+    @GetMapping("/{chatId}/messages/{messageId}/context")
+    public ResponseEntity<MessageContextResponse> getMessageContext(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long chatId,
+            @PathVariable Long messageId,
+            @RequestParam(defaultValue = "20") int limit) {
+        return ResponseEntity.ok(messageService.getMessageContext(principal.id(), chatId, messageId, limit));
     }
 }

@@ -60,6 +60,7 @@ public class ChatService {
         if (invitedUsers.size() != requestedMemberIds.size()) {
             throw new ResourceNotFoundException("One or more selected members were not found");
         }
+        verifyAllAreFriends(creatorId, requestedMemberIds);
 
         Set<User> allMembers = new LinkedHashSet<>();
         allMembers.add(creator);
@@ -123,6 +124,9 @@ public class ChatService {
         if (actuallyAdded.isEmpty()) {
             throw new BadRequestException("Selected users are already members of this group");
         }
+
+        Set<Long> newMemberIds = actuallyAdded.stream().map(User::getId).collect(Collectors.toSet());
+        verifyAllAreFriends(currentUserId, newMemberIds);
 
         if (chat.getMembers().size() + actuallyAdded.size() > AppConstants.MAX_GROUP_MEMBERS) {
             throw new BadRequestException("Group members limit reached (max " + AppConstants.MAX_GROUP_MEMBERS + ")");
@@ -280,6 +284,23 @@ public class ChatService {
         return ApiResponse.ok("Chat deleted successfully");
     }
 
+    @Transactional(readOnly = true)
+    public List<Long> getAuthorizedMemberIds(Long chatId, Long userId) {
+        Chat chat = findChatWithMembersOrThrow(chatId);
+        verifyMembership(chat, userId);
+        return extractMemberIds(chat);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> getAuthorizedOtherMemberIds(Long chatId, Long userId) {
+        Chat chat = findChatWithMembersOrThrow(chatId);
+        verifyMembership(chat, userId);
+        return chat.getMembers().stream()
+                .map(User::getId)
+                .filter(id -> !id.equals(userId))
+                .toList();
+    }
+
     private User findUserOrThrow(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
@@ -303,6 +324,16 @@ public class ChatService {
         }
         if (chat.getCreator() == null || !chat.getCreator().getId().equals(userId)) {
             throw new ForbiddenException(forbiddenMessage);
+        }
+    }
+
+    private void verifyAllAreFriends(Long userId, Set<Long> targetUserIds) {
+        Set<Long> friendIds = chatRepository.findFriendsByUserId(userId).stream()
+                .map(User::getId)
+                .collect(Collectors.toSet());
+        boolean hasNonFriend = targetUserIds.stream().anyMatch(id -> !friendIds.contains(id));
+        if (hasNonFriend) {
+            throw new BadRequestException("You can only add your friends to a group");
         }
     }
 
