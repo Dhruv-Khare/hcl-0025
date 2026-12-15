@@ -36,6 +36,16 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
     long countDirectChatsByMemberId(@Param("userId") Long userId);
 
     @Query("""
+            SELECT COUNT(c) > 0 FROM Chat c
+            JOIN c.members m1
+            JOIN c.members m2
+            WHERE c.groupChat = false
+              AND m1.id = :userA
+              AND m2.id = :userB
+            """)
+    boolean existsDirectChatBetween(@Param("userA") Long userA, @Param("userB") Long userB);
+
+    @Query("""
             SELECT DISTINCT other FROM Chat c
             JOIN c.members me
             JOIN c.members other
