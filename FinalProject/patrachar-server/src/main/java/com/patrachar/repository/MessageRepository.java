@@ -113,4 +113,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             nativeQuery = true
     )
     List<Object[]> countMessagesPerDaySince(@Param("startDate") Instant startDate);
+
+    @Query("SELECT m.chat.id, COUNT(m) FROM Message m GROUP BY m.chat.id")
+    List<Object[]> countMessagesGroupedByChat();
 }
